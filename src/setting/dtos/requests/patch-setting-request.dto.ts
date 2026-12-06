@@ -16,7 +16,6 @@ export class PatchSettingRequestDto {
   key?: string
 
   @IsString()
-  @IsNotEmpty()
   @IsOptional()
   value?: string
 }
