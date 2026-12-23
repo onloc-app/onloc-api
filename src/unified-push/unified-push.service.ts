@@ -25,16 +25,23 @@ export class UnifiedPushService {
         endpoint_url: data.endpoint_url,
       },
     })
+    if (existing && existing.user_id !== userId) {
+      throw new ForbiddenException()
+    }
+
     const finalDeviceId = data.device_id
       ? BigInt(data.device_id)
       : existing?.device_id
 
-    const device = finalDeviceId
-      ? await this.prisma.device.findUnique({ where: { id: finalDeviceId } })
-      : null
+    const device =
+      finalDeviceId != null
+        ? await this.prisma.device.findUnique({
+            where: { id: finalDeviceId, user_id: userId },
+          })
+        : null
 
-    if (existing && existing.user_id !== userId) {
-      throw new ForbiddenException()
+    if (finalDeviceId != null && !device) {
+      throw new NotFoundException("Device not found")
     }
 
     const provider = await this.prisma.unifiedPushProvider.upsert({
