@@ -25,8 +25,11 @@ export class ApiKeyController {
     @CurrentUser() user: User,
     @Body() body: PostApiKeyRequestDto,
   ): Promise<PostApiKeyResponseDto> {
-    const apiKey = await this.apiKeyService.create(user.id, body)
-    return { api_key: ApiKeyDto.from(apiKey) }
+    const { apiKey, unhashedKey } = await this.apiKeyService.create(
+      user.id,
+      body,
+    )
+    return { api_key: ApiKeyDto.from(apiKey), secret: unhashedKey }
   }
 
   @Get()

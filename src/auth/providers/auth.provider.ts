@@ -1,3 +1,4 @@
+import crypto from "crypto"
 import {
   AuthenticationRegistry,
   AuthenticationResult,
@@ -24,13 +25,19 @@ export class AuthProvider extends JwtBearerProvider<User> {
     const authHeader = this.header(context, "authorization")
     if (authHeader?.startsWith("Bearer ")) {
       const token = authHeader.slice(7).trim()
-      if (token) {
+      if (token.startsWith("onloc_")) {
+        const hashedKey = crypto
+          .createHash("sha256")
+          .update(token)
+          .digest("hex")
         const apiKey = await this.prisma.apiKey.findUnique({
-          where: { key: token },
+          where: { key: hashedKey },
           include: { user: true },
         })
 
-        if (apiKey?.user) {
+        const isExpired = apiKey?.expire_at && new Date() >= apiKey.expire_at
+
+        if (apiKey?.user && !isExpired) {
           return {
             user: apiKey.user,
             session: {
