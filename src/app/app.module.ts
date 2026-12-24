@@ -1,3 +1,4 @@
+import crypto from "crypto"
 import { Module } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
 import { TerminusModule } from "@nestjs/terminus"
@@ -28,7 +29,8 @@ import { LocationModule } from "../location/location.module.js"
     AuthenticationModule.forRoot({
       accessToken: {
         key:
-          process.env.ACCESS_TOKEN_SECRET || "onloc-access-token-secret-string",
+          process.env.ACCESS_TOKEN_SECRET ||
+          crypto.randomBytes(32).toString("hex"),
       },
     }),
     TerminusModule,
